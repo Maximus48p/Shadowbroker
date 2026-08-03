@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from '@/lib/motion';
 import { X, ExternalLink, Key, Shield, Radar, Globe, Satellite, Ship, Radio, Bot, Copy, Check, Network } from 'lucide-react';
+import { copyText } from '@/lib/clipboard';
 
 const CURRENT_ONBOARDING_VERSION = '0.9.81-agentic-onboarding-1';
 const STORAGE_KEY = `shadowbroker_onboarding_complete_v${CURRENT_ONBOARDING_VERSION}`;
@@ -278,7 +279,7 @@ const OnboardingModal = React.memo(function OnboardingModal({
       setAgentMsg({ type: 'err', text: 'Install Tor and create the remote link first, then copy the agent config.' });
       return;
     }
-    await navigator.clipboard.writeText(agentSnippet);
+    await copyText(agentSnippet);
     setAgentCopied(true);
     setTimeout(() => setAgentCopied(false), 1600);
   };

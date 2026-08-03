@@ -3,6 +3,7 @@
 import React, { useState, useCallback, useRef, useEffect, useMemo } from 'react';
 import { AlertTriangle, Play, Pause } from 'lucide-react';
 import HlsVideo, { type HlsVideoHandle } from '@/components/HlsVideo';
+import { copyText } from '@/lib/clipboard';
 
 export interface CctvFullscreenModalProps {
   url: string;
@@ -413,7 +414,7 @@ export function CctvFullscreenModal({
                 <button
                   onClick={async () => {
                     try {
-                      await navigator.clipboard.writeText(rawUrl || activeUrl);
+                      await copyText(rawUrl || activeUrl);
                     } catch { /* ignore */ }
                   }}
                   style={{

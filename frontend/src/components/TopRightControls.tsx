@@ -47,6 +47,7 @@ import {
 } from '@/mesh/wormholeIdentityClient';
 import { fetchWormholeSettings } from '@/mesh/wormholeClient';
 import packageJson from '../../package.json';
+import { copyText } from '@/lib/clipboard';
 
 type UpdateStatus =
   | 'idle'
@@ -688,7 +689,7 @@ export default function TopRightControls({
           <div className="relative bg-black/40 border border-[var(--border-primary)] p-2 group">
             <code className="text-[9px] font-mono text-green-400 break-all">{dockerCommands}</code>
             <button
-              onClick={() => navigator.clipboard.writeText(dockerCommands)}
+              onClick={() => copyText(dockerCommands)}
               className="absolute top-1 right-1 p-1 opacity-0 group-hover:opacity-100 transition-opacity text-[var(--text-muted)] hover:text-cyan-400"
               title="Copy command"
             >

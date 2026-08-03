@@ -38,6 +38,7 @@ import {
   refreshLayerFeed as apiRefreshLayerFeed,
   fetchSatelliteImages,
 } from '@/lib/aiIntelClient';
+import { copyText } from '@/lib/clipboard';
 
 interface AIIntelPanelProps {
   onFlyTo?: (lat: number, lng: number) => void;
@@ -764,7 +765,7 @@ function ConnectModalBody({ apiEndpoint, handleCopy, copied }: ConnectModalBodyP
   const handleCopySnippet = async () => {
     const secret = hmacSecret || (await revealHmacSecret());
     if (!secret) return;
-    navigator.clipboard.writeText(buildSnippet(secret));
+    copyText(buildSnippet(secret));
     setSnippetCopied(true);
     setTimeout(() => setSnippetCopied(false), 2000);
   };
@@ -1196,7 +1197,7 @@ export default function AIIntelPanel({
   const apiEndpoint = getBackendEndpoint();
 
   const handleCopy = useCallback((text: string) => {
-    navigator.clipboard.writeText(text);
+    copyText(text);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   }, []);

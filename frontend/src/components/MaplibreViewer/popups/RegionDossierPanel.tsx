@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import ExternalImage from '@/components/ExternalImage';
+import { copyText } from '@/lib/clipboard';
 
 export interface Sentinel2Data {
   found: boolean;
@@ -284,11 +285,16 @@ export function RegionDossierPanel({ sentinel2: s2, lat, lng, onClose }: RegionD
                     try {
                       const resp = await fetch(imgUrl);
                       const blob = await resp.blob();
+                      // Image copy needs the async Clipboard API — there is no execCommand
+                      // equivalent for a blob. On an insecure origin (plain-HTTP LAN access)
+                      // navigator.clipboard is undefined, so check before reaching for it and
+                      // let the URL fallback below handle that case.
+                      if (!navigator.clipboard?.write) throw new Error('clipboard image unsupported');
                       await navigator.clipboard.write([
                         new ClipboardItem({ [blob.type]: blob }),
                       ]);
                     } catch {
-                      await navigator.clipboard.writeText(imgUrl);
+                      await copyText(imgUrl);
                     }
                   }}
                   style={{ ...ACTION_BTN, background: 'rgba(34,197,94,0.15)', borderColor: 'rgba(34,197,94,0.4)' }}

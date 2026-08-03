@@ -97,6 +97,7 @@ import {
   setSessionModePreference,
 } from '@/lib/privacyBrowserStorage';
 import { useTranslation, LOCALES, type Locale } from '@/i18n';
+import { copyText } from '@/lib/clipboard';
 
 interface ApiEntry {
   id: string;
@@ -1482,7 +1483,7 @@ const SettingsPanel = React.memo(function SettingsPanel({
                         <button
                           onClick={async () => {
                             try {
-                              await navigator.clipboard.writeText(wormholeNodeId);
+                              await copyText(wormholeNodeId);
                               setWormholeKeyCopied(true);
                               setTimeout(() => setWormholeKeyCopied(false), 2000);
                             } catch { /* clipboard not available */ }

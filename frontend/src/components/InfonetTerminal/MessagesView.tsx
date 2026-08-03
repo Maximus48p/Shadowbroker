@@ -123,6 +123,7 @@ import {
   rootWitnessBadgeLabel,
   rootWitnessContinuityLabel,
 } from '@/mesh/contactTrustSummary';
+import { copyText } from '@/lib/clipboard';
 
 type ViewTab = 'mailbox' | 'compose' | 'requests' | 'contacts' | 'restricted';
 type MailFolder = 'inbox' | 'sent' | 'junk' | 'spam' | 'trash';
@@ -2378,7 +2379,7 @@ export default function MessagesView({ onBack, onOpenDeadDrop }: MessagesViewPro
       if (automatic) {
         setDmAddressCopyStatus(`Contact address ready: ${label}.`);
       } else {
-        await navigator.clipboard?.writeText(dmAddressShortShareText(record)).catch(() => undefined);
+        await copyText(dmAddressShortShareText(record)).catch(() => undefined);
         setDmAddressCopyStatus(`Created and copied short address for ${label}.`);
       }
       await refreshDmAddressHandles();
@@ -2407,7 +2408,7 @@ export default function MessagesView({ onBack, onOpenDeadDrop }: MessagesViewPro
       if (!shareText) {
         throw new Error('This saved address is outdated. Create a new contact address.');
       }
-      await navigator.clipboard?.writeText(shareText);
+      await copyText(shareText);
       setDmAddressCopyStatus(`Copied ${address.label || shortHandle(address.handle)}.`);
     } catch (error) {
       setDmAddressCopyStatus(
@@ -2426,7 +2427,7 @@ export default function MessagesView({ onBack, onOpenDeadDrop }: MessagesViewPro
       if (!shortAddress) {
         throw new Error('Short address is unavailable. Generate a new address.');
       }
-      await navigator.clipboard?.writeText(shortAddress);
+      await copyText(shortAddress);
       setDmAddressCopyStatus(`Copied short address ${shortAddress}.`);
     } catch (error) {
       setDmAddressCopyStatus(

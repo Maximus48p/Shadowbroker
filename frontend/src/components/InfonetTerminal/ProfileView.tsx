@@ -6,6 +6,7 @@ import QRCode from 'qrcode';
 
 import { API_BASE } from '@/lib/api';
 import { exportWormholeDmInvite } from '@/mesh/wormholeIdentityClient';
+import { copyText } from '@/lib/clipboard';
 
 interface ProfileViewProps {
   onBack: () => void;
@@ -208,7 +209,7 @@ export default function ProfileView({ onBack, persona, isCitizen, nodeId, public
       return;
     }
     try {
-      await navigator.clipboard.writeText(dmInviteBlob);
+      await copyText(dmInviteBlob);
       setDmInviteStatus({
         type: 'ok',
         text: 'Signed DM invite copied to clipboard.',
