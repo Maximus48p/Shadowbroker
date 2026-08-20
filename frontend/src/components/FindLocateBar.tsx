@@ -1,32 +1,39 @@
 'use client';
 
 import React, { useState, useMemo, useRef, useEffect } from 'react';
-import { Search, Crosshair, Plane, Shield, Star, Ship, X, Database } from 'lucide-react';
+import { Search, Crosshair, Plane, Shield, Star, Ship, X, Database, Satellite, TrainFront, Radio, Building2 } from 'lucide-react';
 import { motion, AnimatePresence } from '@/lib/motion';
 import { trackedOperators } from '../lib/trackedData';
 import { useDataKeys } from '@/hooks/useDataStore';
 import { useTranslation } from '@/i18n';
+import { SEARCH_DATA_KEYS, searchEntities, type SearchResult } from '@/lib/searchSources';
+import type { ActiveLayers, DashboardData } from '@/types/dashboard';
+
+// Module-level and stable: useDataKeys re-subscribes when the key list changes identity.
+// Flight datasets keep their bespoke indexing in the component (rich alert/operator extras);
+// everything else is contributed by the SEARCH_SOURCES registry.
+const FIND_DATA_KEYS: (keyof DashboardData)[] = [
+  'commercial_flights',
+  'private_flights',
+  'private_jets',
+  'military_flights',
+  'tracked_flights',
+  ...SEARCH_DATA_KEYS,
+];
 
 interface FindLocateBarProps {
   onLocate: (lat: number, lng: number, entityId: string, entityType: string) => void;
   onFilter?: (filterType: string, filterValue: string) => void;
+  /**
+   * The layers currently rendered on the map. Search follows what is visible: a hidden layer is
+   * not searched, because selecting a result flies the camera to a pin that is not there.
+   */
+  activeLayers?: ActiveLayers;
 }
 
-interface SearchResult {
-  id: string;
-  label: string;
-  sublabel: string;
-  category: string;
-  categoryColor: string;
-  lat: number;
-  lng: number;
-  entityType: string;
-  extra?: string;
-}
-
-const FindLocateBar = React.memo(function FindLocateBar({ onLocate, onFilter }: FindLocateBarProps) {
+const FindLocateBar = React.memo(function FindLocateBar({ onLocate, onFilter, activeLayers }: FindLocateBarProps) {
   const { t } = useTranslation();
-  const data = useDataKeys(['commercial_flights', 'private_flights', 'private_jets', 'military_flights', 'tracked_flights', 'ships'] as const);
+  const data = useDataKeys(FIND_DATA_KEYS);
   const [query, setQuery] = useState('');
   const [isOpen, setIsOpen] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -113,20 +120,6 @@ const FindLocateBar = React.memo(function FindLocateBar({ onLocate, onFilter }: 
       });
     }
 
-    // Ships
-    for (const s of data?.ships || []) {
-      results.push({
-        id: `ship-${s.mmsi || s.name || ''}`,
-        label: s.name || 'UNKNOWN',
-        sublabel: `${s.type || 'Vessel'} · ${s.destination || 'Unknown dest'}`,
-        category: 'MARITIME',
-        categoryColor: 'text-blue-400',
-        lat: s.lat,
-        lng: s.lng,
-        entityType: 'ship',
-      });
-    }
-
     // Database Records - Tracked Operators
     for (const op of trackedOperators) {
       results.push({
@@ -144,17 +137,22 @@ const FindLocateBar = React.memo(function FindLocateBar({ onLocate, onFilter }: 
     return results;
   }, [data]);
 
-  // Filter results based on query
+  // Filter results based on query.
+  //
+  // Two passes: the bespoke flight/operator index above, then every visible layer via the
+  // SEARCH_SOURCES registry. The registry pass matches raw rows and only builds results for hits,
+  // which matters because fishing_activity alone can hold 30k+ records.
   const filtered = useMemo(() => {
     if (!query.trim()) return [];
     const q = query.toLowerCase();
-    return allEntities
-      .filter((e) => {
-        const searchable = `${e.label} ${e.sublabel} ${e.id} ${e.extra || ''}`.toLowerCase();
-        return searchable.includes(q);
-      })
-      .slice(0, 12);
-  }, [query, allEntities]);
+    const fromIndex = allEntities.filter((e) => {
+      const searchable = `${e.label} ${e.sublabel} ${e.id} ${e.extra || ''}`.toLowerCase();
+      return searchable.includes(q);
+    });
+    const fromLayers = searchEntities(data as Record<string, unknown>, activeLayers, query, 12);
+    const seen = new Set(fromIndex.map((e) => e.id));
+    return [...fromIndex, ...fromLayers.filter((e) => !seen.has(e.id))].slice(0, 12);
+  }, [query, allEntities, data, activeLayers]);
 
   const handleSelect = (result: SearchResult) => {
     if (result.entityType === 'database_operator') {
@@ -173,6 +171,10 @@ const FindLocateBar = React.memo(function FindLocateBar({ onLocate, onFilter }: 
     TRACKED: <Star size={10} className="text-pink-400" />,
     MARITIME: <Ship size={10} className="text-blue-400" />,
     DATABASE: <Database size={10} className="text-purple-400" />,
+    SPACE: <Satellite size={10} className="text-purple-300" />,
+    RAIL: <TrainFront size={10} className="text-amber-400" />,
+    SIGINT: <Radio size={10} className="text-emerald-400" />,
+    INFRA: <Building2 size={10} className="text-green-400" />,
   };
 
   return (

@@ -765,6 +765,7 @@ export default function Dashboard() {
               {/* FIND / LOCATE */}
               <div className="flex-shrink-0">
               <FindLocateBar
+                activeLayers={firstPaintActiveLayers}
                 onLocate={(lat, lng, _entityId, _entityType) => {
                   setFlyToLocation({ lat, lng, ts: Date.now() });
                 }}
